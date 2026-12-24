@@ -1,0 +1,7 @@
+build/
+bin/
+data.json
+*.json.tmp
+.vs/
+.idea/
+cmake-build-*/

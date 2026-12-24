@@ -1,0 +1,1 @@
+{"version":1,"next_student":2,"next_task":4,"next_submission":1,"students":[{"id":1,"name":"Васян"}],"tasks":[{"id":1,"title":"Столица Франции","expected":"3","kind":"numeric"},{"id":2,"title":"Столица Франции","expected":"Paris","kind":"exact"},{"id":3,"title":"Столица Франции","expected":"Paris","kind":"ascii"}],"submissions":[]}

@@ -1,0 +1,7 @@
+5 B-first
+10 A-first
+20 A-second
+20 A-third
+20 B-second
+30 B-last
+50 A-last

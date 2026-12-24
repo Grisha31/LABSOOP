@@ -1,0 +1,14 @@
+seq	elapsed_us	file_no	offset	bytes	status	error_code
+1	3678	1	0	8	OK	0
+2	3697	2	0	8	OK	0
+3	3714	3	0	0	EOF	0
+4	3717	1	8	8	OK	0
+5	3727	1	16	8	OK	0
+6	3736	2	8	8	OK	0
+7	3744	2	16	8	OK	0
+8	3755	2	24	8	OK	0
+9	3763	1	24	8	OK	0
+10	3772	1	32	8	OK	0
+11	3781	1	40	4	OK	0
+12	3789	1	44	0	EOF	0
+13	3798	2	32	0	EOF	0

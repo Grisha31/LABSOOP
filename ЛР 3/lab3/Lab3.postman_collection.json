@@ -1,0 +1,876 @@
+{
+  "info": {
+    "name": "ЛР 3 · Вариант 4 ",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "student",
+      "value": ""
+    },
+    {
+      "key": "exact",
+      "value": ""
+    },
+    {
+      "key": "numeric",
+      "value": ""
+    },
+    {
+      "key": "ascii",
+      "value": ""
+    },
+    {
+      "key": "attempt",
+      "value": ""
+    },
+    {
+      "key": "extraStudent",
+      "value": ""
+    },
+    {
+      "key": "extraTask",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Создать студента",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Анна\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"student\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Изменить имя",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/students/{{student}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Анна Иванова\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Создать задание exact",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Столица Франции\",\n  \"kind\": \"exact\",\n  \"expected\": \"Paris\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"exact\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Ответ «paris»",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/submissions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": {{student}},\n  \"task_id\": {{exact}},\n  \"answer\": \"paris\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"attempt\", pm.response.json().id);",
+              "pm.test(\"result.correct\", () => pm.expect(pm.response.json().result.correct).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Ответ «Paris»",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/submissions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": {{student}},\n  \"task_id\": {{exact}},\n  \"answer\": \"Paris\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"result.correct\", () => pm.expect(pm.response.json().result.correct).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Удаление студента запрещено",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/students/{{student}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Изменение эталона запрещено",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/tasks/{{exact}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Столица\",\n  \"kind\": \"exact\",\n  \"expected\": \"Lyon\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · Неверный эталон",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Число\",\n  \"kind\": \"numeric\",\n  \"expected\": \"NaN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Создать задание numeric",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Число π до сотых\",\n  \"kind\": \"numeric\",\n  \"expected\": \"3.14\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"numeric\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Ответ «3.15»",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/submissions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": {{student}},\n  \"task_id\": {{numeric}},\n  \"answer\": 3.15\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"result.correct\", () => pm.expect(pm.response.json().result.correct).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 · Ответ «3.15001»",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/submissions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": {{student}},\n  \"task_id\": {{numeric}},\n  \"answer\": \"3.15001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"result.correct\", () => pm.expect(pm.response.json().result.correct).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 · Ответ «abc»",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/submissions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": {{student}},\n  \"task_id\": {{numeric}},\n  \"answer\": \"abc\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"result.correct\", () => pm.expect(pm.response.json().result.correct).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 · Создать задание ascii",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Приветствие\",\n  \"kind\": \"ascii\",\n  \"expected\": \"Hello World\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"ascii\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 · Ответ «  hELLo WORLD »",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/submissions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"student_id\": {{student}},\n  \"task_id\": {{ascii}},\n  \"answer\": \"  hELLo WORLD \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"result.correct\", () => pm.expect(pm.response.json().result.correct).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 · Результат нельзя удалить",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/results/{{attempt}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 · История студента",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/submissions?student_id={{student}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"length\", () => pm.expect(pm.response.json().length).to.eql(6));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 · Результаты задания",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/results?task_id={{numeric}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"length\", () => pm.expect(pm.response.json().length).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 · Статистика до перезапуска",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks/{{numeric}}/stats",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"total\", () => pm.expect(pm.response.json().total).to.eql(3));",
+              "pm.test(\"correct\", () => pm.expect(pm.response.json().correct).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 · Статистика после перезапуска",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks/{{numeric}}/stats",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"total\", () => pm.expect(pm.response.json().total).to.eql(3));",
+              "pm.test(\"correct\", () => pm.expect(pm.response.json().correct).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 · Прочитать первую отправку",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/submissions/{{attempt}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"answer\", () => pm.expect(pm.response.json().answer).to.eql(\"paris\"));",
+              "pm.test(\"result.correct\", () => pm.expect(pm.response.json().result.correct).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 · CRUD · Создать студента",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Иван\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"extraStudent\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 · CRUD · Получить студента",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/{{extraStudent}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"name\", () => pm.expect(pm.response.json().name).to.eql(\"Иван\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 · CRUD · Изменить студента",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/students/{{extraStudent}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Иван Петров\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"name\", () => pm.expect(pm.response.json().name).to.eql(\"Иван Петров\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 · CRUD · Удалить студента",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/students/{{extraStudent}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 · CRUD · Проверить удаление",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/{{extraStudent}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 · CRUD · Создать задание",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"2 + 2\",\n  \"kind\": \"exact\",\n  \"expected\": \"5\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"extraTask\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 · CRUD · Получить задание",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks/{{extraTask}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"expected\", () => pm.expect(pm.response.json().expected).to.eql(\"5\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 · CRUD · Изменить задание",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/tasks/{{extraTask}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"2 + 2\",\n  \"kind\": \"exact\",\n  \"expected\": \"4\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"expected\", () => pm.expect(pm.response.json().expected).to.eql(\"4\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 · CRUD · Удалить задание",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/tasks/{{extraTask}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 · CRUD · Проверить удаление",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks/{{extraTask}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
